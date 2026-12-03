@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Invoice {{.InvoiceNumber}} · {{.WorkspaceName}}</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f4f5;
+            color: #18181b;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            width: 100%;
+            max-width: 180mm;
+            margin: 0 auto;
+            padding: 16px 0;
+        }
+
+        .toolbar a {
+            color: #52525b;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .toolbar button {
+            border: 0;
+            border-radius: 6px;
+            background: #18181b;
+            color: #fff;
+            font: inherit;
+            font-weight: 600;
+            padding: 8px 14px;
+            cursor: pointer;
+        }
+
+        .sheet {
+            width: 100%;
+            max-width: 180mm;
+            margin: 0 auto 32px;
+            padding: 12mm;
+            background: #fff;
+            border: 1px solid #e4e4e7;
+            border-radius: 12px;
+        }
+
+        header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 24px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid #e4e4e7;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 20px;
+            line-height: 1.2;
+        }
+
+        h2 {
+            margin: 0 0 8px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #71717a;
+        }
+
+        p {
+            margin: 0;
+        }
+
+        .muted {
+            color: #71717a;
+            font-size: 13px;
+        }
+
+        .meta {
+            margin-top: 24px;
+            display: flex;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .meta dl {
+            margin: 0;
+            display: grid;
+            grid-template-columns: auto auto;
+            gap: 4px 24px;
+            font-size: 13px;
+        }
+
+        .meta dt {
+            color: #71717a;
+            text-align: right;
+        }
+
+        .meta dd {
+            margin: 0;
+            text-align: right;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 28px;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        col.description { width: 46%; }
+        col.quantity { width: 10%; }
+        col.price { width: 22%; }
+        col.amount { width: 22%; }
+
+        th {
+            padding: 0 0 8px;
+            border-bottom: 1px solid #e4e4e7;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #71717a;
+            text-align: left;
+        }
+
+        th.right,
+        td.right {
+            text-align: right;
+        }
+
+        td {
+            padding: 10px 0;
+            border-bottom: 1px solid #f4f4f5;
+            vertical-align: top;
+            overflow-wrap: break-word;
+        }
+
+        .product {
+            font-weight: 500;
+        }
+
+        .sku {
+            color: #a1a1aa;
+            font-size: 12px;
+        }
+
+        .totals {
+            width: 100%;
+            max-width: 70mm;
+            margin: 18px 0 0 auto;
+            font-size: 13px;
+        }
+
+        .totals div {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 4px 0;
+        }
+
+        .totals .grand {
+            margin-top: 6px;
+            padding-top: 8px;
+            border-top: 1px solid #e4e4e7;
+            font-weight: 600;
+        }
+
+        .payments {
+            margin-top: 28px;
+            padding-top: 16px;
+            border-top: 1px solid #e4e4e7;
+        }
+
+        .payments ul {
+            margin: 8px 0 0;
+            padding: 0;
+            list-style: none;
+            font-size: 13px;
+        }
+
+        .payments li {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 2px 0;
+        }
+
+        .notes {
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid #e4e4e7;
+            white-space: pre-line;
+            color: #52525b;
+        }
+
+        .thanks {
+            margin-top: 28px;
+            text-align: center;
+            color: #a1a1aa;
+            font-size: 12px;
+        }
+
+        @media print {
+            @page {
+                margin: 12mm;
+            }
+
+            body {
+                background: #fff;
+                font-size: 12px;
+            }
+
+            .toolbar {
+                display: none;
+            }
+
+            .sheet {
+                width: 100%;
+                max-width: none;
+                margin: 0;
+                padding: 0;
+                border: 0;
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <a href="{{.InvoiceURL}}">← Back to invoice</a>
+        <button type="button" onclick="window.print()">Print / Save PDF</button>
+    </div>
+
+    <main class="sheet">
+        <header>
+            <div>
+                <p style="font-size: 17px; font-weight: 600;">{{.WorkspaceName}}</p>
+                <p class="muted">Invoice issued from Orderly</p>
+            </div>
+            <div style="text-align: right;">
+                <h1>Invoice</h1>
+                <p class="muted">{{.InvoiceNumber}}</p>
+            </div>
+        </header>
+
+        <div class="meta">
+            <div>
+                <h2>Billed to</h2>
+                <p><strong>{{.CustomerName}}</strong></p>
+                {{if .CustomerEmail}}<p class="muted">{{.CustomerEmail}}</p>{{end}}
+                {{if .CustomerPhone}}<p class="muted">{{.CustomerPhone}}</p>{{end}}
+            </div>
+            <dl>
+                <dt>Issued</dt>
+                <dd>{{.IssuedAt}}</dd>
+                <dt>Due</dt>
+                <dd>{{.DueAt}}</dd>
+                <dt>Order</dt>
+                <dd>{{.OrderNumber}}</dd>
+            </dl>
+        </div>
+
+        <table>
+            <colgroup>
+                <col class="description">
+                <col class="quantity">
+                <col class="price">
+                <col class="amount">
+            </colgroup>
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th class="right">Qty</th>
+                    <th class="right">Unit price</th>
+                    <th class="right">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Lines}}
+                <tr>
+                    <td>
+                        <div class="product">{{.Description}}</div>
+                        <div class="sku">{{.SKU}}</div>
+                    </td>
+                    <td class="right">{{.Quantity}}</td>
+                    <td class="right">{{.UnitPrice}}</td>
+                    <td class="right">{{.Amount}}</td>
+                </tr>
+                {{end}}
+            </tbody>
+        </table>
+
+        <div class="totals">
+            <div><span>Total</span><span>{{.Total}}</span></div>
+            <div><span>Paid</span><span>{{.Paid}}</span></div>
+            <div class="grand"><span>Balance due</span><span>{{.Balance}}</span></div>
+        </div>
+
+        {{if .HasPayments}}
+        <section class="payments">
+            <h2>Payments</h2>
+            <ul>
+                {{range .Payments}}
+                <li>
+                    <span>{{.When}} · {{.Method}}{{if .Reference}} · {{.Reference}}{{end}}</span>
+                    <span>{{.Amount}}</span>
+                </li>
+                {{end}}
+            </ul>
+        </section>
+        {{end}}
+
+        {{if .Notes}}
+        <p class="notes">{{.Notes}}</p>
+        {{end}}
+
+        <p class="thanks">Thank you for your business.</p>
+    </main>
+
+    {{if .AutoPrint}}
+    <script>
+        window.addEventListener('load', function () { window.print(); });
+    </script>
+    {{end}}
+</body>
+</html>

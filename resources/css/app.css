@@ -12,3 +12,22 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
     --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
 }
+
+@media print {
+    @page {
+        margin: 12mm;
+    }
+
+    html,
+    body {
+        background: #fff !important;
+    }
+
+    .min-h-screen {
+        min-height: 0 !important;
+    }
+
+    .max-w-3xl {
+        max-width: none !important;
+    }
+}

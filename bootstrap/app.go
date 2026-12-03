@@ -7,6 +7,7 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/db/postgres"
 	"go.laravel.com/inertia"
+	"go.laravel.com/model"
 	"go.laravel.com/web"
 
 	"app/commands"
@@ -54,8 +55,43 @@ func Options() laravel.Options {
 }
 
 func share(r *web.Request) (inertia.Props, error) {
-	return inertia.Props{
-		"name":   config.From(r).App.Name,
-		"status": r.Session().Get("status"),
-	}, nil
+	props := inertia.Props{
+		"name":       config.From(r).App.Name,
+		"status":     r.Session().Get("status"),
+		"auth":       map[string]any{"user": nil},
+		"workspaces": []map[string]any{},
+	}
+
+	user := models.CurrentUser(r)
+	if user == nil {
+		return props, nil
+	}
+
+	props["auth"] = map[string]any{"user": user}
+
+	memberships, err := model.Query[models.Membership]().
+		WhereEq("user_id", user.ID).
+		With("workspace").
+		OrderBy("id").
+		Get(r)
+	if err != nil {
+		return nil, err
+	}
+
+	workspaces := make([]map[string]any, 0, len(memberships))
+	for _, membership := range memberships {
+		if membership.Workspace == nil {
+			continue
+		}
+
+		workspaces = append(workspaces, map[string]any{
+			"id":   membership.Workspace.ID,
+			"name": membership.Workspace.Name,
+			"slug": membership.Workspace.Slug,
+			"role": string(membership.Role),
+		})
+	}
+	props["workspaces"] = workspaces
+
+	return props, nil
 }
